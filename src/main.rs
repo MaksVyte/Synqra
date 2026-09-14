@@ -385,6 +385,10 @@ async fn process_control_file_op(state: &AppState, room_id: &str, text: &str) {
                     }
                     "delete" => {
                         if let Some(path) = op.get("path").and_then(|v| v.as_str()) {
+                            let trimmed = path.trim();
+                            if trimmed.is_empty() || trimmed == "__manifest__" {
+                                return;
+                            }
                             let full_id = format!("{room_id}:{path}");
                             state.delete_binary_file(room_id, path);
                             state.delete_doc(&full_id).await;
